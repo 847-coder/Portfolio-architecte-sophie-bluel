@@ -1,62 +1,94 @@
+const token = localStorage.getItem("token");
+
+if (token) {
+    const loginLink = document.querySelector('a[href="login.html"]');
+    const editionBanner = document.getElementById("edition-banner");
+    const editProjects = document.getElementById("edit-projects");
+
+    editProjects.classList.remove("hidden");
+    editionBanner.classList.remove("hidden");
+
+    loginLink.textContent = "logout";
+
+    loginLink.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        localStorage.removeItem("token");
+        window.location.href = "index.html";
+    });
+}
+
 fetch("http://localhost:5678/api/works")
-  .then((response) => response.json())
-  .then((works) => {
-    const gallery = document.querySelector(".gallery");
-    const filters = document.querySelector(".filters");
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error("Impossible de récupérer les travaux");
+        }
 
-    const afficherGalerie = (worksToDisplay) => {
-      gallery.innerHTML = "";
+        return response.json();
+    })
+    .then((works) => {
+        const gallery = document.querySelector(".gallery");
+        const filters = document.querySelector(".filters");
 
-      worksToDisplay.forEach((work) => {
-        const figure = document.createElement("figure");
-        const image = document.createElement("img");
-        const caption = document.createElement("figcaption");
+        const afficherGalerie = (worksToDisplay) => {
+            gallery.innerHTML = "";
 
-        image.src = work.imageUrl;
-        image.alt = work.title;
-        caption.textContent = work.title;
+            worksToDisplay.forEach((work) => {
+                const figure = document.createElement("figure");
+                const image = document.createElement("img");
+                const caption = document.createElement("figcaption");
 
-        figure.appendChild(image);
-        figure.appendChild(caption);
-        gallery.appendChild(figure);
-      });
-    };
+                image.src = work.imageUrl;
+                image.alt = work.title;
+                caption.textContent = work.title;
 
-    afficherGalerie(works);
+                figure.appendChild(image);
+                figure.appendChild(caption);
+                gallery.appendChild(figure);
+            });
+        };
 
-    fetch("http://localhost:5678/api/categories")
-      .then((response) => response.json())
-      .then((categories) => {
-        filters.innerHTML = "";
+        afficherGalerie(works);
 
-        const allButton = document.createElement("button");
-        allButton.textContent = "Tous";
+        fetch("http://localhost:5678/api/categories")
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Impossible de récupérer les catégories");
+                }
 
-        allButton.addEventListener("click", () => {
-          afficherGalerie(works);
-        });
+                return response.json();
+            })
+            .then((categories) => {
+                filters.innerHTML = "";
 
-        filters.appendChild(allButton);
+                const allButton = document.createElement("button");
+                allButton.textContent = "Tous";
 
-        categories.forEach((category) => {
-          const button = document.createElement("button");
-          button.textContent = category.name;
+                allButton.addEventListener("click", () => {
+                    afficherGalerie(works);
+                });
 
-          button.addEventListener("click", () => {
-            const filteredWorks = works.filter(
-              (work) => work.categoryId === category.id
-            );
+                filters.appendChild(allButton);
 
-            afficherGalerie(filteredWorks);
-          });
+                categories.forEach((category) => {
+                    const button = document.createElement("button");
+                    button.textContent = category.name;
 
-          filters.appendChild(button);
-        });
-      })
-      .catch((error) => {
-        console.error("Erreur lors du chargement des catégories :", error);
-      });
-  })
-  .catch((error) => {
-    console.error("Erreur lors du chargement des travaux :", error);
-  });
+                    button.addEventListener("click", () => {
+                        const filteredWorks = works.filter(
+                            (work) => work.categoryId === category.id
+                        );
+
+                        afficherGalerie(filteredWorks);
+                    });
+
+                    filters.appendChild(button);
+                });
+            })
+            .catch((error) => {
+                console.error("Erreur lors du chargement des catégories :", error);
+            });
+    })
+    .catch((error) => {
+        console.error("Erreur lors du chargement des travaux :", error);
+    });

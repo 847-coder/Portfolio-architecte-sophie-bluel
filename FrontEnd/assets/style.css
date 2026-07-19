@@ -186,3 +186,58 @@ footer nav ul {
 	margin: 2em
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Mode édition */
+
+#edition-banner.hidden {
+    display: none;
+}
+
+#edition-banner {
+    background-color: black;
+    color: white;
+    height: 59px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+}
+
+/* Bouton modifier */
+
+.portfolio-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 1em;
+}
+
+#edit-projects {
+    text-decoration: none;
+    color: black;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#edit-projects.hidden {
+    display: none;
+}
