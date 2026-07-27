@@ -1,0 +1,278 @@
+/* Mode édition */
+
+#edition-banner.hidden {
+    display: none;
+}
+
+#edition-banner {
+    background-color: black;
+    color: white;
+    height: 59px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+}
+
+
+/* Bouton modifier */
+
+.portfolio-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 1em;
+}
+
+#edit-projects {
+    text-decoration: none;
+    color: black;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#edit-projects.hidden {
+    display: none;
+}
+
+
+/* =========================
+   MODALE
+========================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-visible {
+    display: flex;
+}
+
+.modal-content {
+    position: relative;
+    width: 630px;
+    max-width: 90%;
+    min-height: 680px;
+    background-color: white;
+    border-radius: 10px;
+    padding: 60px 105px 45px;
+    box-sizing: border-box;
+}
+
+.modal-content h2 {
+    text-align: center;
+    font-family: "Work Sans", sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 45px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    border: none;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+
+/* Galerie dans la modale */
+
+.modal-gallery {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.modal-gallery figure {
+    position: relative;
+    margin: 0;
+}
+
+.modal-gallery img {
+    width: 100%;
+    display: block;
+}
+
+
+/* Bouton corbeille */
+
+.delete-project-button {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+
+.delete-project-button i {
+    font-size: 11px;
+}
+
+
+/* Séparateur */
+
+.modal-separator {
+    width: 100%;
+    height: 1px;
+    background-color: #b3b3b3;
+    margin: 45px 0 38px;
+}
+
+
+/* Bouton Ajouter une photo */
+
+.add-project-button {
+    display: block;
+    margin: 0 auto;
+    width: 237px;
+    height: 36px;
+    border: none;
+    border-radius: 60px;
+    background-color: #1d6154;
+    color: white;
+    font-family: "Syne", sans-serif;
+    cursor: pointer;
+}
+
+
+/* =========================
+   VUE AJOUT PHOTO
+========================= */
+
+#add-project-view {
+    width: 100%;
+}
+
+#back-to-gallery {
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    border: none;
+    background: none;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+
+/* Formulaire */
+
+#add-project-form {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* Zone upload */
+
+.upload-area {
+    height: 170px;
+    background-color: #e8f1f6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+#upload-icon {
+    font-size: 58px;
+    color: #b9c5cc;
+    margin-bottom: 15px;
+}
+
+#upload-label {
+    background-color: #cbd6dc;
+    color: #306685;
+    padding: 10px 28px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+#project-image {
+    display: none;
+}
+
+#upload-info {
+    font-size: 10px;
+    margin-top: 8px;
+    color: #444;
+}
+
+
+/* Aperçu image */
+
+#image-preview {
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+
+/* Labels */
+
+#add-project-form > label {
+    margin-bottom: 10px;
+}
+
+
+/* Champs */
+
+#project-title,
+#project-category {
+    height: 50px;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+    padding: 0 15px;
+    box-sizing: border-box;
+    margin-bottom: 25px;
+    font-family: "Work Sans", sans-serif;
+}
+
+
+/* Séparateur du formulaire */
+
+#add-project-form .modal-separator {
+    margin: 20px 0 32px;
+}
+
+
+/* Bouton Valider */
+
+#validate-project-button {
+    display: block;
+    margin: 0 auto;
+    width: 237px;
+    height: 36px;
+    border: none;
+    border-radius: 60px;
+    background-color: #1d6154;
+    color: white;
+    font-family: "Syne", sans-serif;
+    cursor: pointer;
+}
+
+
+/* Classe utilitaire */
+
+.hidden {
+    display: none;
+}
