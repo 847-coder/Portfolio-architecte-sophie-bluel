@@ -1,28 +1,20 @@
 const token = localStorage.getItem("token");
 
+const loginLink = document.querySelector('a[href="login.html"]');
+const editionBanner = document.getElementById("edition-banner");
+const editProjectsButton = document.getElementById("edit-projects");
+
+const modal = document.getElementById("modal");
+const closeModalButton = document.getElementById("close-modal");
+
+// ==========================
+// Mode administrateur
+// ==========================
+
 if (token) {
-    const loginLink = document.querySelector('a[href="login.html"]');
-    const editionBanner = document.getElementById("edition-banner");
-    const editProjectsButton = document.getElementById("edit-projects");
-
-    const modal = document.getElementById("modal");
-    const closeModalButton = document.getElementById("close-modal");
-
     editionBanner.classList.remove("hidden");
     editProjectsButton.classList.remove("hidden");
     loginLink.textContent = "logout";
-
-    editProjectsButton.addEventListener("click", function (event) {
-        event.preventDefault();
-
-        modal.classList.add("modal-visible");
-        modal.setAttribute("aria-hidden", "false");
-    });
-
-    closeModalButton.addEventListener("click", function () {
-        modal.classList.remove("modal-visible");
-        modal.setAttribute("aria-hidden", "true");
-    });
 
     loginLink.addEventListener("click", function (event) {
         event.preventDefault();
@@ -31,6 +23,33 @@ if (token) {
         window.location.href = "index.html";
     });
 }
+
+// ==========================
+// Ouverture / fermeture de la modale
+// ==========================
+
+editProjectsButton.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    modal.classList.add("modal-visible");
+    modal.setAttribute("aria-hidden", "false");
+});
+
+closeModalButton.addEventListener("click", function () {
+    modal.classList.remove("modal-visible");
+    modal.setAttribute("aria-hidden", "true");
+});
+
+modal.addEventListener("click", function (event) {
+    if (event.target === modal) {
+        modal.classList.remove("modal-visible");
+        modal.setAttribute("aria-hidden", "true");
+    }
+});
+
+// ==========================
+// Chargement des travaux
+// ==========================
 
 fetch("http://localhost:5678/api/works")
     .then((response) => {
@@ -51,48 +70,46 @@ fetch("http://localhost:5678/api/works")
         const galleryView = document.getElementById("gallery-view");
         const addProjectView = document.getElementById("add-project-view");
 
-        const addProjectButton = document.getElementById("add-project-button");
-        const backToGalleryButton = document.getElementById("back-to-gallery");
+        const addProjectButton =
+            document.getElementById("add-project-button");
 
-        const addProjectForm = document.getElementById("add-project-form");
+        const backToGalleryButton =
+            document.getElementById("back-to-gallery");
 
-        const imageInput = document.getElementById("project-image");
-        const imagePreview = document.getElementById("image-preview");
-        const uploadIcon = document.getElementById("upload-icon");
-        const uploadLabel = document.getElementById("upload-label");
-        const uploadInfo = document.getElementById("upload-info");
+        const addProjectForm =
+            document.getElementById("add-project-form");
 
+        const addProjectError =
+            document.getElementById("add-project-error");
 
-        addProjectButton.addEventListener("click", function () {
-            galleryView.classList.add("hidden");
-            addProjectView.classList.remove("hidden");
-        });
+        const imageInput =
+            document.getElementById("project-image");
 
+        const imagePreview =
+            document.getElementById("image-preview");
 
-        backToGalleryButton.addEventListener("click", function () {
-            addProjectView.classList.add("hidden");
-            galleryView.classList.remove("hidden");
-        });
+        const uploadIcon =
+            document.getElementById("upload-icon");
 
+        const uploadLabel =
+            document.getElementById("upload-label");
 
-        imageInput.addEventListener("change", function () {
-            const file = imageInput.files[0];
+        const uploadInfo =
+            document.getElementById("upload-info");
 
-            if (file) {
-                const imageUrl = URL.createObjectURL(file);
+        const titleInput =
+            document.getElementById("project-title");
 
-                imagePreview.src = imageUrl;
+        const categorySelect =
+            document.getElementById("project-category");
 
-                imagePreview.classList.remove("hidden");
+        addProjectForm.noValidate = true;
 
-                uploadIcon.classList.add("hidden");
-                uploadLabel.classList.add("hidden");
-                uploadInfo.classList.add("hidden");
-            }
-        });
+        // ==========================
+        // Galerie principale
+        // ==========================
 
-
-        const afficherGalerie = (worksToDisplay) => {
+        function afficherGalerie(worksToDisplay) {
             gallery.innerHTML = "";
 
             worksToDisplay.forEach((work) => {
@@ -110,18 +127,24 @@ fetch("http://localhost:5678/api/works")
 
                 gallery.appendChild(figure);
             });
-        };
+        }
 
+        // ==========================
+        // Galerie de la modale
+        // ==========================
 
-        const afficherGalerieModale = (worksToDisplay) => {
+        function afficherGalerieModale(worksToDisplay) {
             modalGallery.innerHTML = "";
 
             worksToDisplay.forEach((work) => {
                 const figure = document.createElement("figure");
                 const image = document.createElement("img");
 
-                const deleteButton = document.createElement("button");
-                const deleteIcon = document.createElement("i");
+                const deleteButton =
+                    document.createElement("button");
+
+                const deleteIcon =
+                    document.createElement("i");
 
                 image.src = work.imageUrl;
                 image.alt = work.title;
@@ -136,45 +159,41 @@ fetch("http://localhost:5678/api/works")
                 );
 
                 deleteButton.type = "button";
-
-                deleteButton.setAttribute(
+                    deleteButton.setAttribute(
                     "aria-label",
                     `Supprimer le projet ${work.title}`
                 );
 
-                deleteButton.addEventListener("click", function () {
+                    deleteButton.addEventListener("click", function () {
                     fetch(
                         `http://localhost:5678/api/works/${work.id}`,
                         {
                             method: "DELETE",
-
                             headers: {
                                 Authorization: `Bearer ${token}`
                             }
                         }
                     )
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error(
+                                    "Impossible de supprimer le projet"
+                                );
+                            }
 
-                    .then((response) => {
-                        if (!response.ok) {
-                            throw new Error(
-                                "Impossible de supprimer le projet"
+                            works = works.filter(
+                                (item) => item.id !== work.id
                             );
-                        }
 
-                        works = works.filter(
-                            (item) => item.id !== work.id
-                        );
-
-                        afficherGalerie(works);
-                        afficherGalerieModale(works);
-                    })
-
-                    .catch((error) => {
-                        console.error(
-                            "Erreur lors de la suppression :",
-                            error
-                        );
-                    });
+                            afficherGalerie(works);
+                            afficherGalerieModale(works);
+                        })
+                        .catch((error) => {
+                            console.error(
+                                "Erreur lors de la suppression :",
+                                error
+                            );
+                        });
                 });
 
                 deleteButton.appendChild(deleteIcon);
@@ -184,94 +203,171 @@ fetch("http://localhost:5678/api/works")
 
                 modalGallery.appendChild(figure);
             });
-        };
-
+        }
 
         afficherGalerie(works);
         afficherGalerieModale(works);
 
+        // ==========================
+        // Changement de vue dans la modale
+        // ==========================
+
+        addProjectButton.addEventListener("click", function () {
+            galleryView.classList.add("hidden");
+            addProjectView.classList.remove("hidden");
+
+            addProjectError.textContent = "";
+        });
+
+        backToGalleryButton.addEventListener("click", function () {
+            addProjectView.classList.add("hidden");
+            galleryView.classList.remove("hidden");
+
+            addProjectError.textContent = "";
+        });
+
+        // ==========================
+        // Prévisualisation de l’image
+        // ==========================
+
+        imageInput.addEventListener("change", function () {
+            const imageFile = imageInput.files[0];
+
+            addProjectError.textContent = "";
+
+            if (!imageFile) {
+                return;
+            }
+
+            const maximumFileSize = 4 * 1024 * 1024;
+
+            if (imageFile.size > maximumFileSize) {
+                addProjectError.textContent =
+                    "L'image ne doit pas dépasser 4 Mo.";
+
+                imageInput.value = "";
+                return;
+            }
+
+            const acceptedTypes = [
+                "image/jpeg",
+                "image/png"
+            ];
+
+            if (!acceptedTypes.includes(imageFile.type)) {
+                addProjectError.textContent =
+                    "L'image doit être au format JPG ou PNG.";
+
+                imageInput.value = "";
+                return;
+            }
+
+            const imageUrl = URL.createObjectURL(imageFile);
+
+            imagePreview.src = imageUrl;
+            imagePreview.classList.remove("hidden");
+
+            uploadIcon.classList.add("hidden");
+            uploadLabel.classList.add("hidden");
+            uploadInfo.classList.add("hidden");
+        });
+
+        // ==========================
+        // Ajout d’un nouveau projet
+        // ==========================
 
         addProjectForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
-            const titleInput =
-                document.getElementById("project-title");
-
-            const categorySelect =
-                document.getElementById("project-category");
+            addProjectError.textContent = "";
 
             const imageFile = imageInput.files[0];
-            const title = titleInput.value;
+            const title = titleInput.value.trim();
             const category = categorySelect.value;
+
+            if (!imageFile || !title || !category) {
+                addProjectError.textContent =
+                    "Veuillez renseigner une image, un titre et une catégorie.";
+
+                return;
+            }
+
+            const maximumFileSize = 4 * 1024 * 1024;
+
+            if (imageFile.size > maximumFileSize) {
+                addProjectError.textContent =
+                    "L'image ne doit pas dépasser 4 Mo.";
+
+                return;
+            }
+
+            const acceptedTypes = [
+                "image/jpeg",
+                "image/png"
+            ];
+
+            if (!acceptedTypes.includes(imageFile.type)) {
+                addProjectError.textContent =
+                    "L'image doit être au format JPG ou PNG.";
+
+                return;
+            }
 
             const formData = new FormData();
 
-            formData.append(
-                "image",
-                imageFile
-            );
+            formData.append("image", imageFile);
+            formData.append("title", title);
+            formData.append("category", category);
 
-            formData.append(
-                "title",
-                title
-            );
+            fetch("http://localhost:5678/api/works", {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                body: formData
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error(
+                            "Impossible d'ajouter le projet"
+                        );
+                    }
 
-            formData.append(
-                "category",
-                category
-            );
+                    return response.json();
+                })
+                .then((newWork) => {
+                    works.push(newWork);
 
+                    afficherGalerie(works);
+                    afficherGalerieModale(works);
 
-            fetch(
-                "http://localhost:5678/api/works",
-                {
-                    method: "POST",
+                    addProjectForm.reset();
+                    addProjectError.textContent = "";
 
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
+                    imagePreview.src = "";
+                    imagePreview.classList.add("hidden");
 
-                    body: formData
-                }
-            )
+                    uploadIcon.classList.remove("hidden");
+                    uploadLabel.classList.remove("hidden");
+                    uploadInfo.classList.remove("hidden");
 
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(
-                        "Impossible d'ajouter le projet"
+                    addProjectView.classList.add("hidden");
+                    galleryView.classList.remove("hidden");
+                })
+                .catch((error) => {
+                    addProjectError.textContent =
+                        error.message;
+
+                    console.error(
+                        "Erreur lors de l'ajout :",
+                        error
                     );
-                }
-
-                return response.json();
-            })
-
-            .then((newWork) => {
-                works.push(newWork);
-
-                afficherGalerie(works);
-                afficherGalerieModale(works);
-
-                addProjectForm.reset();
-
-                imagePreview.src = "";
-                imagePreview.classList.add("hidden");
-
-                uploadIcon.classList.remove("hidden");
-                uploadLabel.classList.remove("hidden");
-                uploadInfo.classList.remove("hidden");
-
-                addProjectView.classList.add("hidden");
-                galleryView.classList.remove("hidden");
-            })
-
-            .catch((error) => {
-                console.error(
-                    "Erreur lors de l'ajout :",
-                    error
-                );
-            });
+                });
         });
 
+                // ==========================
+        // Chargement des catégories
+        // ==========================
 
         fetch("http://localhost:5678/api/categories")
             .then((response) => {
@@ -283,14 +379,21 @@ fetch("http://localhost:5678/api/works")
 
                 return response.json();
             })
-
             .then((categories) => {
                 filters.innerHTML = "";
-
-                const categorySelect =
-                    document.getElementById("project-category");
-
                 categorySelect.innerHTML = "";
+
+                const defaultOption =
+                    document.createElement("option");
+
+                defaultOption.value = "";
+                defaultOption.textContent =
+                    "Sélectionnez une catégorie";
+
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+
+                categorySelect.appendChild(defaultOption);
 
                 categories.forEach((category) => {
                     const option =
@@ -302,38 +405,49 @@ fetch("http://localhost:5678/api/works")
                     categorySelect.appendChild(option);
                 });
 
+                // ==========================
+                // Bouton "Tous"
+                // ==========================
 
                 const allButton =
                     document.createElement("button");
 
+                allButton.type = "button";
                 allButton.textContent = "Tous";
 
-                allButton.addEventListener("click", () => {
+                allButton.addEventListener("click", function () {
                     afficherGalerie(works);
                 });
 
                 filters.appendChild(allButton);
 
+                // ==========================
+                // Boutons de filtres
+                // ==========================
 
                 categories.forEach((category) => {
-                    const button =
+                    const categoryButton =
                         document.createElement("button");
 
-                    button.textContent = category.name;
+                    categoryButton.type = "button";
+                    categoryButton.textContent = category.name;
 
-                    button.addEventListener("click", () => {
-                        const filteredWorks = works.filter(
-                            (work) =>
-                                work.categoryId === category.id
-                        );
+                    categoryButton.addEventListener(
+                        "click",
+                        function () {
+                            const filteredWorks =
+                                works.filter(
+                                    (work) =>
+                                        work.categoryId === category.id
+                                );
 
-                        afficherGalerie(filteredWorks);
-                    });
+                            afficherGalerie(filteredWorks);
+                        }
+                    );
 
-                    filters.appendChild(button);
+                    filters.appendChild(categoryButton);
                 });
             })
-
             .catch((error) => {
                 console.error(
                     "Erreur lors du chargement des catégories :",
@@ -341,7 +455,6 @@ fetch("http://localhost:5678/api/works")
                 );
             });
     })
-
     .catch((error) => {
         console.error(
             "Erreur lors du chargement des travaux :",

@@ -276,3 +276,14 @@
 .hidden {
     display: none;
 }
+
+
+/* Styliser le message d'erreur */
+
+#add-project-error {
+    min-height: 18px;
+    margin-top: -10px;
+    color: #c0392b;
+    font-size: 13px;
+    text-align: center;
+}

@@ -1,39 +1,55 @@
 const loginForm = document.getElementById("login-form");
+const loginError = document.getElementById("login-error");
 
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value;
+    loginError.textContent = "";
+
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        loginError.textContent =
+            "Veuillez renseigner votre e-mail et votre mot de passe.";
+        return;
+    }
 
     fetch("http://localhost:5678/api/users/login", {
         method: "POST",
+
         headers: {
             "Content-Type": "application/json"
         },
+
         body: JSON.stringify({
             email: email,
             password: password
         })
     })
 
-.then((response) => {
-    if (!response.ok) {
-        throw new Error("Email ou mot de passe incorrect");
-    }
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(
+                    "E-mail ou mot de passe incorrect."
+                );
+            }
 
-    return response.json();
-})
+            return response.json();
+        })
 
-.then((data) => {
-    if (data.token) {
-        localStorage.setItem("token", data.token);
-        window.location.href = "index.html";
-    } else {
-        alert("Erreur dans l’identifiant ou le mot de passe");
-    }
-})
-.catch((error) => {
-    document.getElementById("login-error").textContent = error.message;
-});
+        .then((data) => {
+            if (!data.token) {
+                throw new Error(
+                    "Le serveur n'a pas renvoyé de jeton d'authentification."
+                );
+            }
+
+            localStorage.setItem("token", data.token);
+            window.location.href = "index.html";
+        })
+
+        .catch((error) => {
+            loginError.textContent = error.message;
+        });
 });
